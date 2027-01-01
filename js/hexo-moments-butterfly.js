@@ -2,6 +2,7 @@
 
 (function() {
   const CALENDAR_CLOSE_DELAY = 200;
+  const HOME_PREVIEW_LINES = 3;
   const DEFAULT_TODAY_LABEL = '今日';
   const DEFAULT_YESTERDAY_LABEL = '昨日';
 
@@ -232,8 +233,62 @@
     });
   }
 
+  function bindHomePreview(text) {
+    const item = text.closest('.moments-home-card__item');
+    const content = text.parentElement;
+
+    if (item.querySelector('.moments-home-card__toggle')) {
+      return;
+    }
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'moments-home-card__toggle';
+    toggle.hidden = true;
+    item.appendChild(toggle);
+
+    function setExpanded(expanded) {
+      content.classList.toggle('is-collapsed', !expanded && !toggle.hidden);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? '收起' : '展開';
+    }
+
+    toggle.addEventListener('click', function() {
+      const expand = toggle.getAttribute('aria-expanded') !== 'true';
+      setExpanded(expand);
+
+      if (!expand && item.getBoundingClientRect().top < 0) {
+        item.closest('.moments-home-card').scrollIntoView({
+          block: 'start',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+      }
+    });
+
+    text.addEventListener('focusin', function() {
+      if (content.classList.contains('is-collapsed')) {
+        setExpanded(true);
+      }
+    });
+
+    // Measure the unclipped text so wrapping and font changes update the preview.
+    new ResizeObserver(function([entry]) {
+      const height = entry.contentRect.height;
+      const limit = parseFloat(getComputedStyle(text).lineHeight) * HOME_PREVIEW_LINES;
+      toggle.hidden = height <= limit + 1;
+      content.style.setProperty('--preview-height', `${limit}px`);
+      content.style.setProperty('--full-height', `${height}px`);
+      setExpanded(!toggle.hidden && toggle.getAttribute('aria-expanded') === 'true');
+    }).observe(text);
+  }
+
   function init(root) {
     const scope = root && root.querySelectorAll ? root : document;
+
+    const preview = scope.querySelector('.moments-home-card__text-full');
+    if (preview) {
+      bindHomePreview(preview);
+    }
 
     scope.querySelectorAll('[data-moment-mode]').forEach(function(timeElement) {
       refreshRelativeTime(timeElement);
