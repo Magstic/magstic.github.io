@@ -353,7 +353,7 @@
 <p>如此，方可最大化的精準完成編譯（<a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.oracle.com/javase/8/docs/technotes/tools/unix/javac.html">參見</a>）。</p>
 <p>至於編譯前清空 <code>build/</code>……則是為了避免已刪除或改名的 <code>.class</code> 舊檔被打包進成品 JAR。</p>
 <blockquote>
-<p>JDK 8 的 <code>javac</code> 會在終端機提示 <code>source</code> 和 <code>target</code> 的版本已過時（<code>obsolete</code>）。這是針對舊版編譯選項的提醒，與 VSCode「問題」面板裡的泛型警告無關。</p>
+<p>JDK 8 的 <code>javac</code> 會在終端機提示 <code>source</code> 和 <code>target</code> 的版本已過時（<code>obsolete</code>），這無比正常，無視即可。</p>
 </blockquote>
 <h3 id="後處理"><a href="#後處理" class="headerlink" title="後處理"></a>後處理</h3><p>OK，同樣把 XML 轉換為等價的 bash 指令碼：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p build/verified</span><br><span class="line">java -<span class="built_in">cp</span> tools/proguard-base-6.2.2.jar proguard.ProGuard \</span><br><span class="line">     -injars build/classes -outjars build/verified \</span><br><span class="line">     -libraryjars lib/cldcapi11-2.0.4.jar:lib/midpapi20-2.0.4.jar \</span><br><span class="line">     -microedition -dontoptimize -dontusemixedcaseclassnames \</span><br><span class="line">     -keep public class HelloWorld \</span><br><span class="line">     -printmapping build/mapping.txt</span><br></pre></td></tr></table></figure>
